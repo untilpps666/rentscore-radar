@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentRadar 租房雷达 · 这套房到底值不值？</title>
+<meta name="description" content="看房填一填，立刻出评分、真实月成本、避坑清单和砍价话术。多套房一键对比，导出评分卡分享。">
+<style>
+:root{
+  --ink:#17233b; --muted:#5b6b8c; --paper:#fff8ec; --card:#ffffff;
+  --coral:#ff5d47; --coral2:#ff8a3d; --mint:#12c2a0; --mint2:#0aa37f;
+  --sun:#ffc531; --grape:#7c5cff; --sky:#2fb9ff; --pink:#ff6fb5;
+  --line:#17233b; --shadow:6px 6px 0 var(--ink); --shadow-sm:4px 4px 0 var(--ink);
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  color:var(--ink); background:var(--paper); line-height:1.55; overflow-x:hidden;
+  background-image:radial-gradient(#ffd9a8 1.6px,transparent 1.7px),radial-gradient(#bfeee2 1.6px,transparent 1.7px);
+  background-size:34px 34px,34px 34px; background-position:0 0,17px 17px;
+}
+body.smooth *{animation:none!important;transition:none!important}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+.wrap{max-width:1220px;margin:0 auto;padding:0 18px 70px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:34px 0 8px}
+.blob{position:absolute;border:3px solid var(--ink);border-radius:50%;pointer-events:none;opacity:.9}
+.blob.b1{width:118px;height:118px;background:var(--sun);top:-58px;right:1%;animation:floaty 7s ease-in-out infinite}
+.blob.b2{width:64px;height:64px;background:var(--pink);top:118px;right:4%;animation:floaty 6s ease-in-out infinite reverse}
+.blob.b3{width:52px;height:52px;background:var(--sky);top:8px;right:38%;animation:floaty 8s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:.5px}
+.logo-mark{width:44px;height:44px;border:3px solid var(--ink);border-radius:13px;background:linear-gradient(135deg,var(--coral),var(--coral2));
+  display:grid;place-items:center;box-shadow:var(--shadow-sm);transform:rotate(-4deg)}
+.logo-mark svg{width:26px;height:26px}
+.logo small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;
+  padding:6px 13px;font-size:13px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);border:2px solid var(--ink)}
+.switch{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;
+  padding:5px 6px 5px 13px;font-size:13px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.switch button{border:2px solid var(--ink);background:#e9eefb;border-radius:999px;padding:3px 12px;font-weight:900;font-size:12.5px;transition:transform .15s,background .15s}
+.switch button.on{background:var(--mint);color:#fff}
+h1{font-size:clamp(38px,6.4vw,72px);line-height:1.08;font-weight:900;letter-spacing:-.5px;margin:26px 0 12px;position:relative;z-index:2}
+h1 .hl{position:relative;white-space:nowrap;color:var(--coral)}
+h1 .hl::after{content:"";position:absolute;left:-2px;right:-2px;bottom:4px;height:.34em;background:var(--sun);
+  z-index:-1;border-radius:4px;transform:rotate(-1.2deg)}
+h1 .hl2{color:var(--mint2);white-space:nowrap}
+.sub{font-size:clamp(15px,2vw,18.5px);color:#33415f;max-width:760px;font-weight:600;position:relative;z-index:2}
+.sub b{background:#ffe3b3;padding:0 5px;border-radius:5px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:2}
+.btn{border:3px solid var(--ink);border-radius:15px;padding:12px 22px;font-weight:900;font-size:15.5px;
+  box-shadow:var(--shadow-sm);transition:transform .13s,box-shadow .13s;background:#fff;color:var(--ink);
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{transform:translate(-1px,-2px);box-shadow:6px 7px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:linear-gradient(135deg,var(--coral),var(--coral2));color:#fff}
+.btn.mint{background:var(--mint);color:#fff}
+.btn.sun{background:var(--sun)}
+.btn.grape{background:var(--grape);color:#fff}
+.btn.small{padding:8px 15px;font-size:13.5px;border-radius:12px;border-width:2.5px}
+.examples{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;position:relative;z-index:2}
+.examples span{font-weight:900;font-size:13.5px;color:var(--muted)}
+.chip{border:2.5px solid var(--ink);background:#fff;border-radius:999px;padding:7px 15px;font-weight:800;font-size:13.5px;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .13s,background .13s}
+.chip:hover{transform:translateY(-2px) rotate(-1deg);background:#fff3d6}
+.chip.on{background:var(--ink);color:#fff}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:26px;margin-top:34px;align-items:start}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.card h2{font-size:21px;font-weight:900;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.card h2 .no{width:30px;height:30px;flex:none;border:2.5px solid var(--ink);border-radius:9px;display:grid;place-items:center;
+  font-size:15px;color:#fff;transform:rotate(-4deg)}
+.card .hint{color:var(--muted);font-size:13.5px;font-weight:600;margin-bottom:16px}
+.stack{display:flex;flex-direction:column;gap:26px}
+.result-col{position:sticky;top:18px;display:flex;flex-direction:column;gap:26px}
+
+/* form */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrid .full{grid-column:1/-1}
+.field label{display:block;font-size:13px;font-weight:900;margin-bottom:6px}
+.field label .unit{color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{width:100%;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;
+  background:#fffdf7;font-weight:700;outline:none;transition:box-shadow .13s,background .13s}
+.field textarea{resize:vertical;min-height:56px;font-weight:600}
+.field input:focus,.field select:focus,.field textarea:focus{background:#fff;box-shadow:3px 3px 0 var(--sun)}
+.field input.err{border-color:var(--coral);background:#fff1ee;box-shadow:3px 3px 0 var(--coral)}
+.sect{margin-top:22px}
+.sect h3{font-size:14.5px;font-weight:900;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sect h3::after{content:"";flex:1;border-top:2.5px dashed #c9d4ee}
+.tags{display:flex;flex-wrap:wrap;gap:9px}
+.tag{border:2.5px solid var(--ink);background:#f2f5ff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px;
+  transition:transform .12s,background .12s,color .12s;user-select:none}
+.tag:hover{transform:translateY(-2px)}
+.tag.on{background:var(--mint);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.tag.danger.on{background:var(--coral)}
+.range-row{display:flex;align-items:center;gap:14px}
+.range-row output{font-weight:900;font-size:17px;min-width:86px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:12px;border:2.5px solid var(--ink);border-radius:999px;
+  background:linear-gradient(90deg,var(--mint),var(--sun),var(--coral));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:grab}
+.seg{display:flex;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;background:#f2f5ff;padding:10px 4px;font-weight:900;font-size:13.5px;transition:background .13s,color .13s}
+.seg button+button{border-left:2.5px solid var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+
+/* result */
+.score-card{background:linear-gradient(150deg,#1b2a4d,#17233b 55%,#123a34);color:#fff;overflow:hidden;position:relative}
+.score-card::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-120px;top:-150px;
+  background:radial-gradient(circle,rgba(255,197,49,.5),transparent 65%)}
+.score-card::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;left:-110px;bottom:-160px;
+  background:radial-gradient(circle,rgba(18,194,160,.45),transparent 65%)}
+.score-top{display:flex;gap:20px;align-items:center;position:relative;z-index:2;flex-wrap:wrap}
+.ring{position:relative;width:158px;height:158px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:rgba(255,255,255,.16);stroke-width:15}
+.ring .bar{fill:none;stroke:url(#ringGrad);stroke-width:15;stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num b{font-size:52px;font-weight:900;line-height:1}
+.ring .num span{font-size:12px;font-weight:800;color:#b9c6e4;letter-spacing:2px}
+.verdict{flex:1;min-width:210px}
+.grade{display:inline-block;border:2.5px solid #fff;border-radius:10px;padding:2px 12px;font-weight:900;font-size:14px;
+  transform:rotate(-2deg);background:var(--coral);margin-bottom:9px}
+.verdict h2{font-size:27px;line-height:1.25;color:#fff}
+.verdict p{color:#c7d2ec;font-size:14px;font-weight:600;margin-top:7px}
+.house-line{margin-top:12px;font-weight:800;font-size:14px;color:#ffe3a3}
+.bars{position:relative;z-index:2;margin-top:20px;display:flex;flex-direction:column;gap:11px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 52px;gap:12px;align-items:center;font-size:13.5px;font-weight:800}
+.bar-track{height:14px;border:2px solid rgba(255,255,255,.85);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12)}
+.bar-fill{height:100%;border-radius:999px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar-row output{text-align:right;color:#ffe3a3}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative;z-index:2;margin-top:20px}
+.money .m{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.5);border-radius:15px;padding:12px 13px}
+.money .m span{display:block;font-size:12px;font-weight:800;color:#b9c6e4}
+.money .m b{font-size:21px;font-weight:900;color:#fff}
+.money .m small{display:block;color:#9fb0d4;font-size:11.5px;font-weight:700}
+.score-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:2}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mini h3{font-size:15.5px;font-weight:900;margin-bottom:9px}
+.mini ul{list-style:none;display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:650}
+.mini li{padding-left:24px;position:relative}
+.mini li::before{position:absolute;left:0;top:1px;width:17px;height:17px;border:2px solid var(--ink);border-radius:6px;
+  display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}
+.mini.good li::before{content:"✓";background:var(--mint)}
+.mini.bad li::before{content:"!";background:var(--coral)}
+.mini .empty{color:var(--muted);font-weight:700;font-size:13.5px}
+.script-box{background:#fff8e6;border:2.5px dashed var(--ink);border-radius:15px;padding:15px 16px;font-size:14.5px;
+  font-weight:650;white-space:pre-wrap;word-break:break-word}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.check-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.check-list li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;font-weight:650;cursor:pointer;
+  background:#f7faff;border:2px solid #d7e1f5;border-radius:12px;padding:10px 12px;transition:background .13s}
+.check-list li:hover{background:#eef6ff}
+.check-list .box{flex:none;width:22px;height:22px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;
+  display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;margin-top:1px}
+.check-list li.done{color:var(--muted)}
+.check-list li.done .box{background:var(--mint)}
+.check-list li.done .txt{text-decoration:line-through}
+.check-list .must{flex:none;font-size:11px;font-weight:900;background:var(--coral);color:#fff;border:2px solid var(--ink);
+  border-radius:999px;padding:1px 8px;margin-top:2px}
+
+/* compare */
+.compare{margin-top:26px}
+.cmp-tools{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.cmp-tools input[type=search]{border:2.5px solid var(--ink);border-radius:12px;padding:9px 13px;font-weight:700;background:#fffdf7;outline:none;min-width:190px}
+.cmp-tools input[type=search]:focus{box-shadow:3px 3px 0 var(--sun)}
+.cmp-tools select{border:2.5px solid var(--ink);border-radius:12px;padding:9px 11px;font-weight:800;background:#fff}
+.stat-strip{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.stat{background:#f2f5ff;border:2px solid var(--ink);border-radius:12px;padding:6px 13px;font-size:13px;font-weight:800}
+.stat b{font-size:16px}
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px}
+.house{border:3px solid var(--ink);border-radius:17px;padding:16px;background:#fffdf7;box-shadow:4px 4px 0 var(--ink);
+  position:relative;transition:transform .15s}
+.house:hover{transform:translateY(-3px) rotate(-.4deg)}
+.house.best{background:linear-gradient(160deg,#eafff6,#fff8e6)}
+.house .crown{position:absolute;top:-13px;right:14px;background:var(--sun);border:2.5px solid var(--ink);border-radius:999px;
+  padding:2px 11px;font-size:12px;font-weight:900;transform:rotate(3deg)}
+.house h4{font-size:17px;font-weight:900;padding-right:52px}
+.house .meta{color:var(--muted);font-size:13px;font-weight:700;margin:3px 0 10px}
+.house .score-badge{position:absolute;top:14px;right:14px;width:48px;height:48px;border:2.5px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff}
+.house dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13.5px;font-weight:700;margin-bottom:13px}
+.house dt{color:var(--muted)}
+.house dd{text-align:right;font-weight:900}
+.house .ops{display:flex;gap:8px}
+.house .ops button{flex:1;border:2.5px solid var(--ink);border-radius:11px;padding:7px 0;font-weight:900;font-size:13px;background:#fff;transition:background .13s}
+.house .ops button:hover{background:#fff3d6}
+.house .ops button.del:hover{background:#ffe1db}
+.empty-state{border:3px dashed #b9c6e4;border-radius:17px;padding:34px 20px;text-align:center;color:var(--muted);font-weight:800}
+.empty-state b{display:block;font-size:19px;color:var(--ink);margin-bottom:6px}
+
+/* footer / monetize */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.plan{border:3px solid var(--ink);border-radius:17px;padding:18px;background:#f2f5ff}
+.plan.pro{background:linear-gradient(155deg,#241a52,#3b2a7d);color:#fff}
+.plan h4{font-size:17px;font-weight:900;margin-bottom:4px}
+.plan .price{font-size:26px;font-weight:900;margin:6px 0}
+.plan .price small{font-size:13px;font-weight:800;opacity:.75}
+.plan ul{list-style:none;font-size:14px;font-weight:650;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.plan li::before{content:"✦ ";font-weight:900}
+.note{font-size:13px;color:var(--muted);font-weight:650;margin-top:14px}
+footer{margin-top:36px;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
+footer code{background:#fff;border:2px solid var(--ink);border-radius:7px;padding:1px 8px;color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:#fff;
+  border:3px solid #fff;box-shadow:0 10px 30px rgba(23,35,59,.35);border-radius:15px;padding:13px 22px;
+  font-weight:900;font-size:15px;z-index:50;transition:transform .35s cubic-bezier(.22,1,.36,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.pop{animation:pop .45s cubic-bezier(.22,1.4,.36,1)}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+
+@media (max-width:960px){
+  .grid{grid-template-columns:1fr}
+  .result-col{position:static}
+  .blob.b3{display:none}
+}
+@media (max-width:620px){.blob.b1{width:74px;height:74px;top:-34px}.blob.b2{display:none}}
+@media (max-width:620px){
+  .fgrid,.two,.plans{grid-template-columns:1fr}
+  .money{grid-template-columns:1fr 1fr}
+  .money .m:last-child{grid-column:1/-1}
+  .card{padding:18px}
+  .bar-row{grid-template-columns:72px 1fr 46px}
+  .stat-strip{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="topbar">
+      <div class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 10v9h11v-9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2.2" fill="#ffc531"/></svg>
+        </span>
+        <span>RentRadar<small>租房雷达 · v1.0.0</small></span>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill"><span class="dot"></span><span id="fps">帧率自测中…</span></span>
+      <span class="switch">流畅模式
+        <button id="smoothBtn" type="button" aria-pressed="false">关</button>
+      </span>
+    </div>
+
+    <h1>这套房，<span class="hl">到底值不值？</span><br>看房前先扫一遍<span class="hl2">雷达</span> 📡</h1>
+    <p class="sub">中介说「性价比超高」，你心里没底？把租金、通勤、采光和那些<b>不对劲的小细节</b>填进来，30 秒出<b>综合评分 + 真实月成本 + 避坑清单 + 砍价话术</b>。多套房存下来横向对比，签约前不交智商税。</p>
+
+    <div class="hero-cta">
+      <a class="btn primary" href="#formCard">开始测一套房 ↓</a>
+      <button class="btn sun" id="heroExample" type="button">先看一个示例</button>
+    </div>
+    <div class="examples" id="examples">
+      <span>一键示例（虚构房源）：</span>
+      <button class="chip" type="button" data-ex="0">🏢 青年公寓 · 近地铁</button>
+      <button class="chip" type="button" data-ex="1">🏠 老小区一居 · 便宜大碗</button>
+      <button class="chip" type="button" data-ex="2">🛏️ 合租次卧 · 预算党</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- ============ form ============ -->
+    <div class="stack">
+      <section class="card" id="formCard">
+        <h2><span class="no" style="background:var(--coral)">1</span>把这套房填进来</h2>
+        <p class="hint">边看房边填最好。带 * 的必填，其余凭感觉选——雷达会自己算账。</p>
+        <div class="fgrid">
+          <div class="field full"><label for="fName">给它起个名字 *</label>
+            <input id="fName" type="text" maxlength="24" placeholder="比如：望京南 · 朝南一居"></div>
+          <div class="field"><label for="fTier">城市档位</label>
+            <select id="fTier">
+              <option value="130">一线城市</option>
+              <option value="85" selected>新一线</option>
+              <option value="65">二线城市</option>
+              <option value="45">三四线</option>
+            </select></div>
+          <div class="field"><label for="fArea">面积 <span class="unit">㎡ *</span></label>
+            <input id="fArea" type="number" min="5" max="500" step="1" placeholder="45"></div>
+          <div class="field"><label for="fRent">月租金 <span class="unit">元 *</span></label>
+            <input id="fRent" type="number" min="100" step="50" placeholder="3200"></div>
+          <div class="field"><label for="fDeposit">押金 <span class="unit">个月</span></label>
+            <select id="fDeposit">
+              <option value="0">无押金</option><option value="0.5">半个月</option>
+              <option value="1" selected>押一</option><option value="1.5">押 1.5</option>
+              <option value="2">押二</option><option value="3">押三</option>
+            </select></div>
+          <div class="field"><label for="fAgency">中介费 <span class="unit">元（一次性）</span></label>
+            <input id="fAgency" type="number" min="0" step="100" placeholder="0"></div>
+          <div class="field"><label for="fUtil">水电网燃气 <span class="unit">元/月（估）</span></label>
+            <input id="fUtil" type="number" min="0" step="10" placeholder="260"></div>
+          <div class="field"><label for="fCommuteCost">通勤交通费 <span class="unit">元/月（估）</span></label>
+            <input id="fCommuteCost" type="number" min="0" step="10" placeholder="180"></div>
+          <div class="field"><label for="fPay">付款方式</label>
+            <select id="fPay">
+              <option value="1">月付</option><option value="3" selected>季付</option>
+              <option value="6">半年付</option><option value="12">年付</option>
+            </select></div>
+        </div>
+
+        <div class="sect">
+          <h3>🚇 通勤要多久（单程）</h3>
+          <div class="range-row">
+            <input id="fCommute" type="range" min="5" max="120" step="5" value="35" aria-label="单程通勤分钟">
+            <output id="commuteOut">35 分钟</output>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h3>☀️ 采光怎么样</h3>
+          <div class="seg" id="lightSeg" role="group" aria-label="采光">
+            <button type="button" data-v="10">阳光房</button>
+            <button type="button" data-v="8" class="on">明亮</button>
+            <button type="button" data-v="5">一般</button>
+            <button type="button" data-v="2">阴暗潮湿</button>
+          </div>
+        </div>
+        <div class="sect">
+          <h3>🔊 安静程度</h3>
+          <div class="seg" id="noiseSeg" role="group" aria-label="安静程度">
+            <button type="button" data-v="8">很安静</button>
+            <button type="button" data-v="6" class="on">还行</button>
+            <button type="button" data-v="3">临街吵</button>
+            <button type="button" data-v="0">施工/夜市</button>
+          </div>
+        </div>
+        <div class="sect">
+          <h3>🛋️ 装修与楼层</h3>
+          <div class="fgrid">
+            <div class="field"><label for="fDecor">装修状态</label>
+              <select id="fDecor">
+                <option value="7">精装拎包入住</option>
+                <option value="5" selected>简装干净</option>
+                <option value="3">老旧但能住</option>
+                <option value="1">破旧需自修</option>
+              </select></div>
+            <div class="field"><label for="fFloor">楼层</label>
+              <select id="fFloor">
+                <option value="5">电梯房</option>
+                <option value="5" selected>低层（1–3 楼）</option>
+                <option value="3">步梯 4–5 楼</option>
+                <option value="1">步梯 6 楼以上</option>
+                <option value="2">顶楼（怕漏怕热）</option>
+                <option value="0">地下室/半地下</option>
+              </select></div>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h3>✨ 加分项（点选）</h3>
+          <div class="tags" id="goodTags"></div>
+        </div>
+        <div class="sect">
+          <h3>🚩 危险信号（点选，中了要小心）</h3>
+          <div class="tags" id="badTags"></div>
+        </div>
+
+        <div class="sect">
+          <div class="field"><label for="fNote">备注（可选，会出现在评分卡上）</label>
+            <textarea id="fNote" maxlength="80" placeholder="比如：房东说可以养猫；楼下有夜市，周末可能吵"></textarea></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="no" style="background:var(--grape)">3</span>砍价话术 · 照着念就行</h2>
+        <p class="hint">雷达会挑这套房最弱的地方，帮你组织成一句不伤和气的话。</p>
+        <div class="seg" id="toneSeg" role="group" aria-label="话术风格" style="max-width:340px;margin-bottom:14px">
+          <button type="button" data-v="soft" class="on">😊 温和版</button>
+          <button type="button" data-v="firm">💪 坚定版</button>
+        </div>
+        <div class="script-box" id="scriptBox">填好房源后，这里会自动生成话术。</div>
+        <div class="row-btns">
+          <button class="btn small mint" id="copyScript" type="button">复制话术</button>
+          <span class="note" style="margin:0" id="targetHint"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="no" style="background:var(--mint2)">4</span>签约前避坑清单</h2>
+        <p class="hint">根据你勾选的危险信号动态生成。点一下打勾，全部勾完再签字也不迟。</p>
+        <ul class="check-list" id="checkList"></ul>
+        <div class="row-btns">
+          <button class="btn small" id="copyCheck" type="button">复制清单发给室友</button>
+          <span class="note" style="margin:0" id="checkProgress"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ result ============ -->
+    <div class="result-col">
+      <section class="card score-card" id="scoreCard">
+        <div class="score-top">
+          <div class="ring" aria-label="综合评分">
+            <svg width="158" height="158" viewBox="0 0 158 158">
+              <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffc531"/><stop offset="55%" stop-color="#ff8a3d"/><stop offset="100%" stop-color="#ff5d47"/>
+              </linearGradient></defs>
+              <circle class="track" cx="79" cy="79" r="68"></circle>
+              <circle class="bar" id="ringBar" cx="79" cy="79" r="68"></circle>
+            </svg>
+            <div class="num"><b id="scoreNum">--</b><span>/ 100 分</span></div>
+          </div>
+          <div class="verdict">
+            <span class="grade" id="gradeBadge">待测评</span>
+            <h2 id="verdictTitle">先填一套房试试</h2>
+            <p id="verdictText">填好左边的信息，雷达立刻给出评分、真实成本和避坑建议。</p>
+            <div class="house-line" id="houseLine"></div>
+          </div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="money">
+          <div class="m"><span>真实月成本</span><b id="mTrue">—</b><small>租金+水电网+通勤+中介费摊销</small></div>
+          <div class="m"><span>入住首笔要掏</span><b id="mFirst">—</b><small id="mFirstSub">押金+首期租金+中介费</small></div>
+          <div class="m"><span>每平米租金</span><b id="mPerSqm">—</b><small id="mPerSqmSub">元/㎡/月</small></div>
+        </div>
+        <div class="score-actions">
+          <button class="btn sun" id="exportBtn" type="button">⬇ 导出评分卡 PNG</button>
+          <button class="btn" id="copyShare" type="button">复制分享文案</button>
+          <button class="btn mint" id="saveBtn" type="button">＋ 存入对比</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="no" style="background:var(--sky)">2</span>雷达说人话</h2>
+        <p class="hint">好在哪、坑在哪，一条条摆出来。</p>
+        <div class="two">
+          <div class="mini good"><h3>💚 值得心动</h3><ul id="prosList"></ul></div>
+          <div class="mini bad"><h3>💔 要想清楚</h3><ul id="consList"></ul></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============ compare ============ -->
+  <section class="card compare" id="compareCard">
+    <h2><span class="no" style="background:var(--coral2)">5</span>多套房横向对比</h2>
+    <p class="hint">看一套存一套，最后谁赢一目了然。数据只存在你自己的浏览器里，不上传。</p>
+    <div class="cmp-tools">
+      <input type="search" id="cmpSearch" placeholder="🔍 搜房源名…">
+      <select id="cmpSort" aria-label="排序方式">
+        <option value="score">按评分高→低</option>
+        <option value="rent">按租金低→高</option>
+        <option value="true">按真实月成本低→高</option>
+        <option value="new">按最新保存</option>
+      </select>
+      <div class="stat-strip" id="statStrip"></div>
+    </div>
+    <div id="housesBox"></div>
+  </section>
+
+  <!-- ============ monetize ============ -->
+  <section class="card compare">
+    <h2><span class="no" style="background:var(--pink)">¥</span>这个小工具怎么变现（假设）</h2>
+    <p class="hint">免费版靠评分卡传播，Pro 版卖「签约前最后一公里」的安心。以下为定价假设，不保证收入。</p>
+    <div class="plans">
+      <div class="plan">
+        <h4>免费版 · GitHub 开源</h4>
+        <div class="price">¥0 <small>MIT 许可</small></div>
+        <ul>
+          <li>单套房评分 + 真实月成本</li>
+          <li>避坑清单 + 砍价话术</li>
+          <li>评分卡导出（带 RentRadar 小字）</li>
+          <li>本地多套对比 + 搜索排序</li>
+        </ul>
+      </div>
+      <div class="plan pro">
+        <h4>Pro 版 · 假设定价</h4>
+        <div class="price">¥19.9 <small>一次性 / 找房季</small></div>
+        <ul>
+          <li>城市租金行情库 + 历史走势</li>
+          <li>合同条款逐条体检（AI 标红）</li>
+          <li>押金退还提醒 + 搬家倒计时</li>
+          <li>去品牌字、高清长图报告</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">建议仓库名 <code>rentscore-radar</code> · “Score any rental in 30 seconds — true monthly cost, red-flag checklist and a polite haggling script, in one offline HTML file.” 性能预算：零依赖单文件、无粒子/WebGL、动画仅 transform/opacity、导出画布固定 1080×1350、尊重减少动态效果设置，并提供流畅模式开关。</p>
+  </section>
+
+  <footer>RentRadar 租房雷达 v1.0.0 · 评分是帮你算账的参考，不是租房建议；签约前请核实房本、合同与当地规定。<br>
+  仓库建议名 <code>rentscore-radar</code> · MIT License</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var GOOD_TAGS = [
+  {id:"metro", t:"🚇 近地铁", pts:3, pro:"近地铁，通勤有保障"},
+  {id:"south", t:"🧭 朝南", pts:2, pro:"朝南，冬天也暖和"},
+  {id:"furnished", t:"🛏️ 家电齐全", pts:2, pro:"家电齐全，拎包入住"},
+  {id:"pet", t:"🐱 可养宠物", pts:1.5, pro:"可以养宠物，毛孩子有家了"},
+  {id:"balcony", t:"🌿 有阳台", pts:1.5, pro:"有阳台，晾晒和发呆都行"},
+  {id:"quiet-area", t:"🌳 小区环境好", pts:2, pro:"小区环境好，住着舒心"},
+  {id:"direct", t:"🤝 房东直租", pts:2, pro:"房东直租，少一层中间商"},
+  {id:"monthly", t:"💳 可月付", pts:1, pro:"可月付，现金流友好"}
+];
+var BAD_TAGS = [
+  {id:"partition", t:"🧱 隔断间", pts:3, con:"隔断间：隔音差，还有被清退的风险",
+   check:"确认是不是隔断/群租，问清被清退时押金怎么退", must:true},
+  {id:"second", t:"🕵️ 二房东不给看房本", pts:3, con:"二房东拿不出房本和授权，跑路风险高",
+   check:"必须看到房本照片 + 房东授权委托书，否则别交钱", must:true},
+  {id:"no-contract", t:"📄 不签正规合同", pts:2.5, con:"不签正规合同，出事没凭据",
+   check:"签书面合同，写清租金、押金、退租条件", must:true},
+  {id:"commercial-water", t:"💧 商用水电", pts:2, con:"商用水电，夏天空调费能翻倍",
+   check:"问清是民用还是商用水电，单价多少", must:false},
+  {id:"old-pipe", t:"🔧 管道/墙面渗水", pts:2, con:"有渗水痕迹，梅雨季可能发霉",
+   check:"拍照留存渗水处，合同写明维修责任", must:false},
+  {id:"no-window", t:"🪟 卧室无窗", pts:2.5, con:"卧室无窗，通风采光都差，住久了压抑",
+   check:"无窗房慎选，至少确认通风和消防通道", must:false},
+  {id:"far-metro", t:"🚶 离地铁超 1.5km", pts:1.5, con:"离地铁远，雨天通勤很痛苦",
+   check:"实测步行到地铁的时间，别只信中介说的", must:false},
+  {id:"deposit-trap", t:"💸 押金退还条件含糊", pts:2, con:"押金退还条件含糊，退租容易扯皮",
+   check:"合同写明押金退还时限和扣款标准", must:true}
+];
+var BASE_CHECKS = [
+  {t:"核对房东身份证与房本姓名是否一致", must:true},
+  {t:"所有费用写进合同：租金/押金/中介费/物业/取暖", must:true},
+  {t:"入住前拍全屋视频，家具家电损坏处特写留存", must:false},
+  {t:"确认退租提前通知天数和违约金", must:false},
+  {t:"问清宽带、停车、快递柜怎么解决", must:false}
+];
+var EXAMPLES = [
+  {name:"青年公寓 · 朝南一居", tier:85, area:42, rent:3400, deposit:1, agency:1700, util:280, commuteCost:160,
+   pay:3, commute:30, light:10, noise:6, decor:7, floor:5, good:["metro","south","furnished","balcony"],
+   bad:["commercial-water"], note:"示例（虚构）：公寓管家说可养猫，楼下就是便利店"},
+  {name:"老小区一居 · 便宜大碗", tier:85, area:58, rent:2600, deposit:1, agency:0, util:220, commuteCost:240,
+   pay:3, commute:55, light:8, noise:8, decor:3, floor:3, good:["direct","quiet-area","balcony"],
+   bad:["old-pipe","far-metro"], note:"示例（虚构）：房东阿姨人很好，就是楼梯爬得喘"},
+  {name:"合租次卧 · 预算党", tier:130, area:14, rent:2100, deposit:1, agency:1050, util:180, commuteCost:200,
+   pay:1, commute:40, light:5, noise:3, decor:5, floor:5, good:["metro","monthly"],
+   bad:["partition","deposit-trap"], note:"示例（虚构）：室友作息还没摸清，先别急着签"}
+];
+
+/* ================= state ================= */
+var state = {light:8, noise:6, tone:"soft", good:{}, bad:{}, checked:{}};
+var $ = function(id){ return document.getElementById(id); };
+var money = function(n){ return "¥" + Math.round(n).toLocaleString("zh-CN"); };
+
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function copyText(text, okMsg){
+  function done(){ toast(okMsg); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea"); ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ toast("复制失败，请手动选中复制"); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ================= tags ================= */
+function buildTags(boxId, list, store, cls){
+  var box = $(boxId);
+  list.forEach(function(tag){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tag" + (cls ? " " + cls : ""); b.textContent = tag.t;
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){
+      store[tag.id] = !store[tag.id];
+      b.classList.toggle("on", !!store[tag.id]);
+      b.setAttribute("aria-pressed", store[tag.id] ? "true" : "false");
+      render();
+    });
+    box.appendChild(b);
+    tag._el = b;
+  });
+}
+buildTags("goodTags", GOOD_TAGS, state.good, "");
+buildTags("badTags", BAD_TAGS, state.bad, "danger");
+
+function segInit(id, key, numeric){
+  var seg = $(id);
+  seg.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      seg.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      state[key] = numeric ? Number(b.dataset.v) : b.dataset.v;
+      render();
+    });
+  });
+}
+segInit("lightSeg","light",true);
+segInit("noiseSeg","noise",true);
+segInit("toneSeg","tone",false);
+function segSet(id, val){
+  $(id).querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", String(b.dataset.v) === String(val));
+  });
+}
+
+/* ================= scoring ================= */
+function readForm(){
+  return {
+    name: $("fName").value.trim(),
+    tier: Number($("fTier").value),
+    area: Number($("fArea").value),
+    rent: Number($("fRent").value),
+    deposit: Number($("fDeposit").value),
+    agency: Number($("fAgency").value) || 0,
+    util: Number($("fUtil").value) || 0,
+    commuteCost: Number($("fCommuteCost").value) || 0,
+    pay: Number($("fPay").value),
+    commute: Number($("fCommute").value),
+    light: state.light, noise: state.noise,
+    decor: Number($("fDecor").value), floor: Number($("fFloor").value),
+    good: Object.keys(state.good).filter(function(k){ return state.good[k]; }),
+    bad: Object.keys(state.bad).filter(function(k){ return state.bad[k]; }),
+    note: $("fNote").value.trim()
+  };
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+function scoreHouse(h){
+  /* 性价比 30：每平米租金 vs 城市档位参考价 */
+  var perSqm = h.area > 0 ? h.rent / h.area : 0;
+  var ratio = perSqm > 0 ? h.tier / perSqm : 1; /* >1 便宜 */
+  var value = clamp(19 + (ratio - 1) * 24, 2, 29);
+  /* 通勤 20 */
+  var commuteScore = h.commute <= 15 ? 20 : h.commute >= 100 ? 2 : 20 - (h.commute - 15) / 85 * 18;
+  /* 居住体验 25：采光10+安静8+装修... 归一 */
+  var livingRaw = h.light + h.noise + h.decor + h.floor; /* max 10+8+7+5=30 */
+  var living = livingRaw / 30 * 25;
+  /* 设施加分 15：基础 4 + 标签 */
+  var goodPts = 0, pros = [], cons = [];
+  GOOD_TAGS.forEach(function(t){ if (h.good.indexOf(t.id) >= 0){ goodPts += t.pts; pros.push(t.pro); } });
+  var facility = clamp(4 + goodPts, 0, 15);
+  /* 风险 10：扣分 */
+  var riskCut = 0;
+  BAD_TAGS.forEach(function(t){ if (h.bad.indexOf(t.id) >= 0){ riskCut += t.pts; cons.push(t.con); } });
+  if (h.deposit >= 2){ riskCut += 1.5; cons.push("押金 " + h.deposit + " 个月，退租时扯皮成本高"); }
+  if (h.pay >= 6){ riskCut += 1; cons.push("要一次付 " + h.pay + " 个月租金，现金流压力大"); }
+  var risk = clamp(10 - riskCut, 0, 10);
+
+  var total = Math.round(clamp(value + commuteScore + living + facility + risk, 5, 99));
+
+  /* pros / cons from numbers */
+  if (ratio >= 1.25) pros.unshift("每平米 " + perSqm.toFixed(0) + " 元，比同档城市参考价便宜约 " + Math.round((1 - 1/ratio) * 100) + "%");
+  else if (ratio <= 0.8) cons.unshift("每平米 " + perSqm.toFixed(0) + " 元，比同档参考价贵约 " + Math.round((1/ratio - 1) * 100) + "%，要问清贵在哪");
+  if (h.commute <= 25) pros.push("单程通勤 " + h.commute + " 分钟，每天能多睡一会儿");
+  else if (h.commute >= 60) cons.push("单程通勤 " + h.commute + " 分钟，一天 " + (h.commute*2) + " 分钟在路上");
+  if (h.light >= 10) pros.push("采光拉满，阴天也不用开灯");
+  if (h.light <= 2) cons.push("采光差，衣服难干、心情也容易阴");
+  if (h.noise <= 3) cons.push("噪音明显，睡眠浅的人慎选");
+  if (h.area >= 50) pros.push(h.area + "㎡ 空间宽裕，朋友来也能招待");
+  if (h.agency === 0) pros.push("无中介费，省下一笔");
+
+  var trueMonthly = h.rent + h.util + h.commuteCost + h.agency / 12;
+  var firstPay = h.rent * h.deposit + h.rent * h.pay + h.agency;
+
+  var grade, title, text;
+  if (total >= 85){ grade = "S 级 · 闭眼冲？"; title = "这套有点东西"; text = "评分很高，但签约前清单还是要过一遍，好房也怕合同坑。"; }
+  else if (total >= 75){ grade = "A 级 · 值得签"; title = "整体很能打"; text = "短板不多，砍一刀或者争取免中介费，就可以准备签了。"; }
+  else if (total >= 65){ grade = "B 级 · 可以谈"; title = "能住，但别原价签"; text = "有明显短板，拿着下面的话术去谈，谈不下来就继续看下一套。"; }
+  else if (total >= 52){ grade = "C 级 · 谨慎"; title = "坑比亮点多"; text = "除非价格再降一截或短板能解决，否则建议当备选，别冲动交定金。"; }
+  else { grade = "D 级 · 快跑"; title = "雷达在尖叫"; text = "风险项太多。真要签，先把必须项清单全部核实完再说。"; }
+
+  return {
+    total: total, grade: grade, title: title, text: text,
+    parts: [
+      {label:"性价比", v:value, max:30, color:"#ffc531"},
+      {label:"通勤", v:commuteScore, max:20, color:"#2fb9ff"},
+      {label:"居住体验", v:living, max:25, color:"#12c2a0"},
+      {label:"设施加分", v:facility, max:15, color:"#ff6fb5"},
+      {label:"风险安全", v:risk, max:10, color:"#ff5d47"}
+    ],
+    pros: pros, cons: cons, perSqm: perSqm, ratio: ratio,
+    trueMonthly: trueMonthly, firstPay: firstPay
+  };
+}
+
+function weakestReasons(h, r){
+  var reasons = [];
+  if (r.ratio < 0.95) reasons.push("同地段同户型我对比了几套，每平米价格这套偏高一点");
+  if (h.commute >= 50) reasons.push("通勤单程要 " + h.commute + " 分钟，长期下来时间成本不低");
+  if (h.light <= 5) reasons.push("采光比较一般，白天也要开灯");
+  if (h.noise <= 3) reasons.push("临街噪音明显，休息质量会打折");
+  if (h.decor <= 3) reasons.push("装修比较旧，我入住后还要自己添置修补");
+  if (h.floor <= 1) reasons.push("楼层高还没电梯，每天爬楼是个消耗");
+  if (h.agency > 0) reasons.push("再加上中介费，首年成本就上去了");
+  if (!reasons.length) reasons.push("我预算卡得比较死，这个价位确实有点超");
+  return reasons.slice(0, 2);
+}
+function targetRent(h, r){
+  var cut = r.total >= 85 ? 0.03 : r.total >= 75 ? 0.05 : r.total >= 65 ? 0.08 : 0.12;
+  return Math.round(h.rent * (1 - cut) / 50) * 50;
+}
+function makeScript(h, r){
+  var reasons = weakestReasons(h, r).join("；");
+  var target = targetRent(h, r);
+  if (state.tone === "soft"){
+    return "您好，这套房我挺喜欢的，位置和格局都合我心意。就是" + reasons +
+      "。我预算大概在 " + money(target) + "/月，如果能到这个价，我可以马上签、长租，平时也会爱惜房子。您看能不能跟房东商量一下？";
+  }
+  return "这套我认真对比过：" + reasons + "。我的出价是 " + money(target) +
+    "/月，能接受我今天就交定金签合同，长租一年起；如果不行我也不耽误您，我再看看其他几套。您确认后告诉我就行。";
+}
+function makeChecks(h){
+  var list = BASE_CHECKS.slice();
+  BAD_TAGS.forEach(function(t){
+    if (h.bad.indexOf(t.id) >= 0) list.unshift({t:t.check, must:t.must});
+  });
+  if (h.deposit >= 2) list.push({t:"押金 " + h.deposit + " 个月偏高，合同写明退还时限", must:true});
+  if (h.pay >= 6) list.push({t:"一次付 " + h.pay + " 个月，确认中途退租怎么结算", must:true});
+  return list;
+}
+
+/* ================= render ================= */
+var current = null; /* {h, r} */
+function valid(h){
+  var ok = true;
+  [["fName", h.name.length > 0], ["fArea", h.area >= 5], ["fRent", h.rent >= 100]].forEach(function(pair){
+    $(pair[0]).classList.toggle("err", !pair[1]);
+    if (!pair[1]) ok = false;
+  });
+  return ok;
+}
+function render(){
+  $("commuteOut").textContent = $("fCommute").value + " 分钟";
+  var h = readForm();
+  if (!valid(h)){
+    current = null;
+    $("scoreNum").textContent = "--";
+    $("gradeBadge").textContent = "待测评";
+    $("verdictTitle").textContent = "先把必填项补上";
+    $("verdictText").textContent = "房源名、面积、月租金填好，雷达立刻出分。";
+    $("houseLine").textContent = "";
+    $("bars").innerHTML = "";
+    $("mTrue").textContent = $("mFirst").textContent = $("mPerSqm").textContent = "—";
+    $("prosList").innerHTML = "<li class='empty' style='padding-left:0'>填好后这里会出现亮点。</li>";
+    $("consList").innerHTML = "<li class='empty' style='padding-left:0'>填好后这里会出现槽点。</li>";
+    $("scriptBox").textContent = "填好房源后，这里会自动生成话术。";
+    $("targetHint").textContent = "";
+    renderChecks([]);
+    return;
+  }
+  var r = scoreHouse(h);
+  current = {h:h, r:r};
+
+  $("scoreNum").textContent = r.total;
+  var C = 2 * Math.PI * 68;
+  var bar = $("ringBar");
+  bar.style.strokeDasharray = C;
+  bar.style.strokeDashoffset = C * (1 - r.total / 100);
+  $("gradeBadge").textContent = r.grade;
+  $("gradeBadge").style.background = r.total >= 75 ? "#12c2a0" : r.total >= 65 ? "#ff8a3d" : "#ff5d47";
+  $("verdictTitle").textContent = r.title;
+  $("verdictText").textContent = r.text;
+  $("houseLine").textContent = "🏠 " + h.name + " · " + h.area + "㎡ · 月租 " + money(h.rent);
+
+  $("bars").innerHTML = r.parts.map(function(p){
+    return "<div class='bar-row'><span>" + p.label + "</span>" +
+      "<div class='bar-track'><div class='bar-fill' style='width:" + Math.round(p.v / p.max * 100) + "%;background:" + p.color + "'></div></div>" +
+      "<output>" + p.v.toFixed(0) + "/" + p.max + "</output></div>";
+  }).join("");
+
+  $("mTrue").textContent = money(r.trueMonthly);
+  $("mFirst").textContent = money(r.firstPay);
+  $("mFirstSub").textContent = "押" + h.deposit + "付" + h.pay + (h.agency ? " + 中介费 " + money(h.agency) : " · 无中介费");
+  $("mPerSqm").textContent = "¥" + r.perSqm.toFixed(0);
+  $("mPerSqmSub").textContent = "元/㎡/月 · 同档参考约 ¥" + h.tier;
+
+  $("prosList").innerHTML = r.pros.length
+    ? r.pros.map(function(s){ return "<li>" + s + "</li>"; }).join("")
+    : "<li class='empty' style='padding-left:0'>暂时没找到亮点…这本身就是信号。</li>";
+  $("consList").innerHTML = r.cons.length
+    ? r.cons.map(function(s){ return "<li>" + s + "</li>"; }).join("")
+    : "<li class='empty' style='padding-left:0'>没发现明显槽点，签约前清单别跳过。</li>";
+
+  $("scriptBox").textContent = makeScript(h, r);
+  $("targetHint").textContent = "建议出价 " + money(targetRent(h, r)) + "/月（比报价低 " +
+    money(h.rent - targetRent(h, r)) + "，仅供谈判参考）";
+  renderChecks(makeChecks(h));
+}
+function renderChecks(list){
+  var box = $("checkList");
+  if (!list.length){
+    box.innerHTML = "<li style='cursor:default'><span class='txt'>填好房源后，这里会生成专属清单。</span></li>";
+    $("checkProgress").textContent = "";
+    return;
+  }
+  box.innerHTML = "";
+  var done = 0;
+  list.forEach(function(c, i){
+    var key = c.t;
+    var li = document.createElement("li");
+    if (state.checked[key]){ li.className = "done"; done++; }
+    li.innerHTML = "<span class='box'>" + (state.checked[key] ? "✓" : "") + "</span>" +
+      "<span class='txt'></span>" + (c.must ? "<span class='must'>必须</span>" : "");
+    li.querySelector(".txt").textContent = c.t;
+    li.addEventListener("click", function(){
+      state.checked[key] = !state.checked[key];
+      renderChecks(list);
+    });
+    box.appendChild(li);
+  });
+  $("checkProgress").textContent = "已确认 " + done + " / " + list.length +
+    (done === list.length ? " · 全部过关，可以签了 🎉" : "");
+  box._list = list;
+}
+
+/* ================= examples ================= */
+function loadHouse(h){
+  $("fName").value = h.name; $("fTier").value = h.tier; $("fArea").value = h.area;
+  $("fRent").value = h.rent; $("fDeposit").value = h.deposit; $("fAgency").value = h.agency;
+  $("fUtil").value = h.util; $("fCommuteCost").value = h.commuteCost; $("fPay").value = h.pay;
+  $("fCommute").value = h.commute; $("fDecor").value = h.decor; $("fFloor").value = h.floor;
+  $("fNote").value = h.note || "";
+  state.light = h.light; state.noise = h.noise;
+  segSet("lightSeg", h.light); segSet("noiseSeg", h.noise);
+  state.good = {}; state.bad = {};
+  h.good.forEach(function(id){ state.good[id] = true; });
+  h.bad.forEach(function(id){ state.bad[id] = true; });
+  GOOD_TAGS.forEach(function(t){ t._el.classList.toggle("on", !!state.good[t.id]); });
+  BAD_TAGS.forEach(function(t){ t._el.classList.toggle("on", !!state.bad[t.id]); });
+  render();
+  var card = $("scoreCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+}
+document.querySelectorAll("#examples .chip").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    document.querySelectorAll("#examples .chip").forEach(function(c){ c.classList.remove("on"); });
+    chip.classList.add("on");
+    loadHouse(EXAMPLES[Number(chip.dataset.ex)]);
+    toast("已载入示例，改任何一项都会实时重算");
+  });
+});
+$("heroExample").addEventListener("click", function(){
+  document.querySelectorAll("#examples .chip")[0].click();
+  $("formCard").scrollIntoView({behavior:"smooth"});
+});
+
+/* ================= compare / storage ================= */
+var LS_KEY = "rentradar.houses.v1";
+function loadSaved(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); }
+  catch(e){ return []; }
+}
+function persist(list){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch(e){}
+}
+$("saveBtn").addEventListener("click", function(){
+  if (!current){ toast("先填好房源名、面积和租金再存"); return; }
+  var list = loadSaved();
+  var item = JSON.parse(JSON.stringify(current.h));
+  item.score = current.r.total; item.trueMonthly = Math.round(current.r.trueMonthly);
+  item.savedAt = Date.now();
+  var exist = list.findIndex(function(x){ return x.name === item.name; });
+  if (exist >= 0){ list[exist] = item; toast("已更新「" + item.name + "」"); }
+  else { list.push(item); toast("已存入对比（共 " + list.length + " 套）"); }
+  persist(list); renderHouses();
+});
+function scoreColor(s){ return s >= 75 ? "#12c2a0" : s >= 65 ? "#ff8a3d" : "#ff5d47"; }
+function renderHouses(){
+  var list = loadSaved();
+  var q = $("cmpSearch").value.trim();
+  var sort = $("cmpSort").value;
+  var view = list.filter(function(x){ return !q || x.name.indexOf(q) >= 0; });
+  view.sort(function(a, b){
+    if (sort === "rent") return a.rent - b.rent;
+    if (sort === "true") return a.trueMonthly - b.trueMonthly;
+    if (sort === "new") return b.savedAt - a.savedAt;
+    return b.score - a.score;
+  });
+  var best = list.length ? list.reduce(function(m, x){ return x.score > m.score ? x : m; }) : null;
+  $("statStrip").innerHTML = list.length
+    ? "<span class='stat'>已存 <b>" + list.length + "</b> 套</span>" +
+      "<span class='stat'>平均分 <b>" + Math.round(list.reduce(function(s,x){return s+x.score;},0)/list.length) + "</b></span>" +
+      "<span class='stat'>最低真实月成本 <b>" + money(Math.min.apply(null, list.map(function(x){return x.trueMonthly;}))) + "</b></span>"
+    : "";
+  var box = $("housesBox");
+  if (!list.length){
+    box.innerHTML = "<div class='empty-state'><b>还没有存房源 🏠</b>测完一套点「存入对比」，看房路上攒一排，最后横向挑赢家。</div>";
+    return;
+  }
+  if (!view.length){
+    box.innerHTML = "<div class='empty-state'><b>没搜到「" + q + "」</b>换个关键词，或者清空搜索看看全部。</div>";
+    return;
+  }
+  box.innerHTML = "<div class='houses'>" + view.map(function(x){
+    var idx = list.indexOf(x);
+    return "<article class='house" + (best && x === best && list.length > 1 ? " best" : "") + "'>" +
+      (best && x === best && list.length > 1 ? "<span class='crown'>👑 目前最优</span>" : "") +
+      "<h4>" + escapeHtml(x.name) + "</h4>" +
+      "<div class='meta'>" + x.area + "㎡ · 通勤 " + x.commute + " 分钟 · 押" + x.deposit + "付" + x.pay + "</div>" +
+      "<div class='score-badge' style='background:" + scoreColor(x.score) + "'>" + x.score + "</div>" +
+      "<dl><dt>月租金</dt><dd>" + money(x.rent) + "</dd>" +
+      "<dt>真实月成本</dt><dd>" + money(x.trueMonthly) + "</dd>" +
+      "<dt>每平米</dt><dd>¥" + (x.rent / x.area).toFixed(0) + "</dd>" +
+      "<dt>危险信号</dt><dd>" + (x.bad.length ? x.bad.length + " 个 🚩" : "无") + "</dd></dl>" +
+      "<div class='ops'><button type='button' data-act='load' data-i='" + idx + "'>载入重测</button>" +
+      "<button type='button' class='del' data-act='del' data-i='" + idx + "'>删除</button></div></article>";
+  }).join("") + "</div>";
+  box.querySelectorAll("button[data-act]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = Number(b.dataset.i), all = loadSaved();
+      if (b.dataset.act === "load"){ loadHouse(all[i]); $("formCard").scrollIntoView({behavior:"smooth"}); toast("已载入「" + all[i].name + "」"); }
+      else { var name = all[i].name; all.splice(i, 1); persist(all); renderHouses(); toast("已删除「" + name + "」"); }
+    });
+  });
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+$("cmpSearch").addEventListener("input", renderHouses);
+$("cmpSort").addEventListener("change", renderHouses);
+
+/* ================= copy / export ================= */
+$("copyScript").addEventListener("click", function(){
+  if (!current){ toast("先填好房源，话术才会生成"); return; }
+  copyText($("scriptBox").textContent, "话术已复制，粘贴给中介/房东吧");
+});
+$("copyCheck").addEventListener("click", function(){
+  var list = $("checkList")._list;
+  if (!list || !list.length){ toast("先填好房源，清单才会生成"); return; }
+  var text = "🏠 签约前避坑清单" + (current ? "（" + current.h.name + "）" : "") + "\n" +
+    list.map(function(c){ return (state.checked[c.t] ? "✅ " : "⬜ ") + c.t + (c.must ? "【必须】" : ""); }).join("\n") +
+    "\n— RentRadar 租房雷达";
+  copyText(text, "清单已复制");
+});
+$("copyShare").addEventListener("click", function(){
+  if (!current){ toast("先填好房源再分享"); return; }
+  var h = current.h, r = current.r;
+  var text = "📡 我用租房雷达测了「" + h.name + "」：综合 " + r.total + " 分（" + r.grade + "）\n" +
+    "月租 " + money(h.rent) + "，但真实月成本要 " + money(r.trueMonthly) + "，入住首笔 " + money(r.firstPay) + "。\n" +
+    (r.pros[0] ? "💚 " + r.pros[0] + "\n" : "") +
+    (r.cons[0] ? "💔 " + r.cons[0] + "\n" : "") +
+    "签不签？帮我参谋一下！#租房避坑 #租房雷达";
+  copyText(text, "分享文案已复制，去发小红书/朋友圈吧");
+});
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+$("exportBtn").addEventListener("click", function(){
+  if (!current){ toast("先填好房源再导出评分卡"); return; }
+  var h = current.h, r = current.r;
+  var W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d");
+  var g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#1b2a4d"); g.addColorStop(.55, "#17233b"); g.addColorStop(1, "#123a34");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var glow = ctx.createRadialGradient(920, 120, 40, 920, 120, 460);
+  glow.addColorStop(0, "rgba(255,197,49,.55)"); glow.addColorStop(1, "rgba(255,197,49,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  glow = ctx.createRadialGradient(90, 1280, 40, 90, 1280, 460);
+  glow.addColorStop(0, "rgba(18,194,160,.5)"); glow.addColorStop(1, "rgba(18,194,160,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#ffc531"; ctx.font = "900 34px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("📡 RentRadar 租房雷达", 64, 92);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 58px 'PingFang SC','Microsoft YaHei',sans-serif";
+  wrapText(ctx, h.name, 64, 178, W - 128, 70, 2);
+  ctx.fillStyle = "#b9c6e4"; ctx.font = "700 30px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText(h.area + "㎡ · 月租 " + money(h.rent) + " · 通勤 " + h.commute + " 分钟", 64, 300);
+
+  /* score ring */
+  var cx = 250, cy = 520, R = 150;
+  ctx.lineWidth = 34; ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,255,255,.16)";
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  var rg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  rg.addColorStop(0, "#ffc531"); rg.addColorStop(.55, "#ff8a3d"); rg.addColorStop(1, "#ff5d47");
+  ctx.strokeStyle = rg;
+  ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * r.total / 100); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+  ctx.font = "900 118px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText(String(r.total), cx, cy + 28);
+  ctx.fillStyle = "#b9c6e4"; ctx.font = "800 28px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("/ 100 分", cx, cy + 76);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = r.total >= 75 ? "#12c2a0" : r.total >= 65 ? "#ff8a3d" : "#ff5d47";
+  roundRect(ctx, 470, 400, 330, 58, 16); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "900 32px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText(r.grade, 492, 440);
+  ctx.font = "900 52px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText(r.title, 470, 540);
+  ctx.fillStyle = "#c7d2ec"; ctx.font = "600 29px 'PingFang SC','Microsoft YaHei',sans-serif";
+  wrapText(ctx, r.text, 470, 596, W - 470 - 56, 42, 3);
+
+  /* bars */
+  var y = 790;
+  r.parts.forEach(function(p){
+    ctx.fillStyle = "#fff"; ctx.font = "800 28px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText(p.label, 64, y + 8);
+    ctx.fillStyle = "rgba(255,255,255,.14)";
+    roundRect(ctx, 240, y - 18, 620, 30, 15); ctx.fill();
+    ctx.fillStyle = p.color;
+    roundRect(ctx, 240, y - 18, Math.max(30, 620 * p.v / p.max), 30, 15); ctx.fill();
+    ctx.fillStyle = "#ffe3a3"; ctx.font = "900 28px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText(p.v.toFixed(0) + "/" + p.max, 890, y + 8);
+    y += 62;
+  });
+
+  /* money strip */
+  y += 18;
+  ctx.fillStyle = "rgba(255,255,255,.09)";
+  roundRect(ctx, 64, y, W - 128, 128, 22); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
+  roundRect(ctx, 64, y, W - 128, 128, 22); ctx.stroke();
+  var cols = [["真实月成本", money(r.trueMonthly)], ["入住首笔", money(r.firstPay)], ["每平米租金", "¥" + r.perSqm.toFixed(0)]];
+  cols.forEach(function(c, i){
+    var x = 100 + i * 330;
+    ctx.fillStyle = "#b9c6e4"; ctx.font = "800 25px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText(c[0], x, y + 48);
+    ctx.fillStyle = "#fff"; ctx.font = "900 44px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText(c[1], x, y + 102);
+  });
+
+  ctx.fillStyle = "#8fa2c8"; ctx.font = "700 25px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("签约前先扫一遍雷达 · 评分仅供参考", 64, H - 48);
+
+  var a = document.createElement("a");
+  a.download = "rentradar-" + h.name.replace(/[\\/:*?"<>|\s]+/g, "-") + ".png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+  toast("评分卡已导出（1080×1350），发小红书正合适");
+});
+function wrapText(ctx, text, x, y, maxW, lh, maxLines){
+  var lines = [], line = "";
+  for (var i = 0; i < text.length; i++){
+    var test = line + text[i];
+    if (ctx.measureText(test).width > maxW && line){ lines.push(line); line = text[i]; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  lines.slice(0, maxLines).forEach(function(l, i){ ctx.fillText(l, x, y + i * lh); });
+  return Math.min(lines.length, maxLines);
+}
+
+/* ================= misc ================= */
+["fName","fTier","fArea","fRent","fDeposit","fAgency","fUtil","fCommuteCost","fPay",
+ "fCommute","fDecor","fFloor","fNote"].forEach(function(id){
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+$("smoothBtn").addEventListener("click", function(){
+  var on = document.body.classList.toggle("smooth");
+  this.textContent = on ? "开" : "关";
+  this.classList.toggle("on", on);
+  this.setAttribute("aria-pressed", on ? "true" : "false");
+  toast(on ? "流畅模式已开：动画全关" : "流畅模式已关");
+});
+/* fps meter: short sample, then stop to save battery */
+(function(){
+  var frames = 0, start = 0;
+  function tick(now){
+    frames++;
+    if (now - start < 2000){ requestAnimationFrame(tick); }
+    else {
+      var fps = Math.round(frames / ((now - start) / 1000));
+      $("fps").textContent = "本机约 " + fps + " FPS";
+      if (fps < 30 && !document.body.classList.contains("smooth")){
+        document.body.classList.add("smooth");
+        var b = $("smoothBtn"); b.textContent = "开"; b.classList.add("on");
+        $("fps").textContent = "约 " + fps + " FPS · 已自动流畅";
+      }
+    }
+  }
+  setTimeout(function(){ start = performance.now(); requestAnimationFrame(tick); }, 900);
+  setTimeout(function(){
+    if ($("fps").textContent.indexOf("自测中") >= 0)
+      $("fps").textContent = "流畅模式可手动开";
+  }, 4500);
+})();
+
+loadHouse(EXAMPLES[0]);
+document.querySelectorAll("#examples .chip")[0].classList.add("on");
+renderHouses();
+</script>
+</body>
+</html>
